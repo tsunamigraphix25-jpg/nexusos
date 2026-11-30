@@ -38,12 +38,14 @@ import {
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { TasksPage, ProjectsPage } from "./ProjectsTasks";
 import { FocusRoomPage } from "./FocusRoom";
+import { DailyPlanningPage } from "./DailyPlanning";
 
 type PageId =
   | "home"
   | "inbox"
   | "tasks"
   | "projects"
+  | "plan"
   | "calendar"
   | "focus"
   | "memory"
@@ -62,6 +64,7 @@ const navigation = [
       { id: "home" as const, label: "Overview", icon: Home },
       { id: "inbox" as const, label: "Inbox", icon: Inbox },
       { id: "tasks" as const, label: "Tasks", icon: Check },
+      { id: "plan" as const, label: "Daily plan", icon: CalendarDays },
       { id: "projects" as const, label: "Projects", icon: FolderKanban },
       { id: "calendar" as const, label: "Calendar", icon: CalendarDays },
       { id: "focus" as const, label: "Focus room", icon: Timer },
@@ -91,6 +94,7 @@ const pageNames: Record<PageId, string> = {
   inbox: "Inbox",
   tasks: "Tasks",
   projects: "Projects",
+  plan: "Daily plan",
   calendar: "Calendar",
   focus: "Focus room",
   memory: "Memory",
@@ -257,6 +261,8 @@ function App() {
             <TasksPage />
           ) : activePage === "projects" ? (
             <ProjectsPage />
+          ) : activePage === "plan" ? (
+            <DailyPlanningPage />
           ) : activePage === "focus" ? (
             <FocusRoomPage />
           ) : (
