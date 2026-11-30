@@ -410,6 +410,41 @@ function HomePage({
   );
 }
 
+type InboxRecord = { id: string; title: string; content: string | null; item_type: string; status: "inbox" | "processed" | "archived"; created_at: string };
+
+function InboxPage({ onCapture }: { onCapture: () => void }) {
+  const [items, setItems] = useState<InboxRecord[]>([]);
+  const [view, setView] = useState<InboxRecord["status"]>("inbox");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  async function loadItems() {
+    if (!supabase) return;
+    setLoading(true); setError("");
+    const { data, error: loadError } = await supabase.from("inbox_items").select("id,title,content,item_type,status,created_at").order("created_at", { ascending: false });
+    if (loadError) setError(loadError.message); else setItems((data ?? []) as InboxRecord[]);
+    setLoading(false);
+  }
+  useEffect(() => { void loadItems(); }, []);
+  async function changeStatus(id: string, status: InboxRecord["status"]) {
+    if (!supabase) return;
+    const { error: updateError } = await supabase.from("inbox_items").update({ status }).eq("id", id);
+    if (updateError) { setError(updateError.message); return; }
+    await loadItems();
+  }
+  const visibleItems = items.filter((item) => item.status === view);
+  const counts = { inbox: items.filter((item) => item.status === "inbox").length, processed: items.filter((item) => item.status === "processed").length, archived: items.filter((item) => item.status === "archived").length };
+  return (
+    <div className="inbox-view">
+      <div className="inbox-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> CAPTURE / ORGANISE / RESOLVE</div><h1>Your Inbox<span>.</span></h1><p>Everything you have captured, in one place. Decide what needs attention when you are ready.</p></div><button className="primary-button inbox-add" onClick={onCapture}><Plus size={15} /> Capture something</button></div>
+      <div className="inbox-summary"><div><strong>{counts.inbox}</strong><span>To organise</span></div><div><strong>{counts.processed}</strong><span>Processed</span></div><div><strong>{counts.archived}</strong><span>Archived</span></div></div>
+      <div className="inbox-toolbar"><div className="inbox-tabs">{(["inbox", "processed", "archived"] as const).map((status) => <button key={status} className={view === status ? "inbox-tab active" : "inbox-tab"} onClick={() => setView(status)}>{status === "inbox" ? "Unprocessed" : status[0].toUpperCase() + status.slice(1)} <span>{counts[status]}</span></button>)}</div><button className="inbox-refresh" onClick={() => void loadItems()} aria-label="Refresh inbox"><RotateCcw size={14} /></button></div>
+      {error && <div className="auth-error inbox-error" role="alert">{error.includes("inbox_items") || error.includes("relation") ? "The Inbox database table is not ready yet. Run the NexusOS migration in Supabase SQL Editor, then refresh." : error}</div>}
+      {loading ? <div className="inbox-empty"><Loader2 className="spin" size={22} /><strong>Loading your Inbox…</strong></div> : visibleItems.length === 0 ? <div className="inbox-empty"><div className="inbox-empty-icon"><Inbox size={23} /></div><strong>{view === "inbox" ? "A clear space to think." : "Nothing here yet."}</strong><p>{view === "inbox" ? "Capture a task, idea, note or commitment. You do not have to organise it immediately." : "Items you move here will appear in this view."}</p>{view === "inbox" && <button className="secondary-button" onClick={onCapture}><Plus size={15} /> Capture your first item</button>}</div> : <div className="inbox-list">{visibleItems.map((item) => <article className="inbox-item" key={item.id}><div className="inbox-item-mark"><Tag size={16} /></div><div className="inbox-item-body"><strong>{item.title}</strong>{item.content && item.content !== item.title && <p>{item.content}</p>}<div className="inbox-item-meta"><span>{item.item_type.replace("_", " ")}</span><span>·</span><span>{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</span></div></div><div className="inbox-item-actions">{view === "inbox" ? <button onClick={() => void changeStatus(item.id, "processed")}>Mark processed <Check size={14} /></button> : view === "processed" ? <button onClick={() => void changeStatus(item.id, "inbox")}><RotateCcw size={14} /> Reopen</button> : <button onClick={() => void changeStatus(item.id, "inbox")}><RotateCcw size={14} /> Restore</button>}{view !== "archived" && <button className="archive-action" onClick={() => void changeStatus(item.id, "archived")} aria-label="Archive item" title="Archive item"><Archive size={15} /></button>}</div></article>)}</div>}
+      <div className="inbox-footnote"><Clock3 size={13} /> Your items stay here until you process or archive them.</div>
+    </div>
+  );
+}
+
 function ModulePlaceholder({ page, onBack }: { page: PageId; onBack: () => void }) {
   const Icon = page === "settings" ? Settings2 : page === "calendar" ? CalendarDays : page === "memory" ? Brain : page === "innovation" ? Lightbulb : page === "finance" ? Wallet : page === "wellness" ? HeartPulse : page === "university" ? BookOpen : page === "studio" ? BriefcaseBusiness : page === "focus" ? Timer : page === "inbox" ? Inbox : page === "projects" ? FolderKanban : page === "insights" ? Activity : Check;
   return (
