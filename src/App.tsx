@@ -3,6 +3,11 @@ import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   Activity,
+  Archive,
+  Clock3,
+  Loader2,
+  RotateCcw,
+  Tag,
   ArrowDownLeft,
   ArrowUpRight,
   Bell,
@@ -54,7 +59,7 @@ const navigation = [
     label: "YOUR SPACE",
     items: [
       { id: "home" as const, label: "Overview", icon: Home },
-      { id: "inbox" as const, label: "Inbox", icon: Inbox, count: "0" },
+      { id: "inbox" as const, label: "Inbox", icon: Inbox },
       { id: "tasks" as const, label: "Tasks", icon: Check },
       { id: "projects" as const, label: "Projects", icon: FolderKanban },
       { id: "calendar" as const, label: "Calendar", icon: CalendarDays },
@@ -225,6 +230,7 @@ function App() {
             </div>
           </div>
           <div className="topbar-trailing">
+            <button className="capture-topbar" onClick={() => setCaptureOpen(true)}><Plus size={15} /> <span>Quick capture</span></button>
             <button className="search-trigger" aria-label="Search">
               <Search size={15} />
               <span>Search anything</span>
@@ -245,13 +251,15 @@ function App() {
         <div className="page-content">
           {activePage === "home" ? (
             <HomePage today={today} onCapture={() => setCaptureOpen(true)} onNavigate={navigate} />
+          ) : activePage === "inbox" ? (
+            <InboxPage onCapture={() => setCaptureOpen(true)} />
           ) : (
             <ModulePlaceholder page={activePage} onBack={() => navigate("home")} />
-          )}
+          )
         </div>
       </main>
 
-      {captureOpen && <CaptureDialog onClose={() => setCaptureOpen(false)} />}
+      {captureOpen && <CaptureDialog onClose={() => setCaptureOpen(false)} onSaved={() => { if (activePage !== "inbox") setActivePage("inbox"); }} />}
     </div>
   );
 }
@@ -459,16 +467,31 @@ function ModulePlaceholder({ page, onBack }: { page: PageId; onBack: () => void 
   );
 }
 
-function CaptureDialog({ onClose }: { onClose: () => void }) {
+function CaptureDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function saveItem() {
+    if (!supabase || !value.trim()) return;
+    setBusy(true); setError("");
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) { setError(userError?.message ?? "Please sign in again."); setBusy(false); return; }
+    const content = value.trim();
+    const title = content.split(String.fromCharCode(10))[0].trim().slice(0, 120) || "Untitled item";
+    const { error: insertError } = await supabase.from("inbox_items").insert({ user_id: userData.user.id, title, content, item_type: "other", status: "inbox", source: "quick_capture" });
+    setBusy(false);
+    if (insertError) { setError(insertError.message); return; }
+    onSaved(); onClose();
+  }
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div className="capture-dialog" role="dialog" aria-modal="true" aria-labelledby="capture-title">
         <div className="dialog-top"><span>QUICK CAPTURE / 001</span><button className="icon-button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
         <h2 id="capture-title">What's on your mind?</h2>
-        <p>Give that thought somewhere to land. We'll connect this to your Inbox when the data layer is ready.</p>
+        <p>Capture it now. You can organise it when you are ready.</p>
         <textarea autoFocus value={value} onChange={(event) => setValue(event.target.value)} placeholder="A task, idea, commitment, question..." />
-        <div className="dialog-bottom"><span>{value.length} characters</span><button className="primary-button" onClick={onClose} disabled={!value.trim()}>Got it <Check size={15} /></button></div>
+        {error && <div className="auth-error" role="alert">{error}</div>}
+        <div className="dialog-bottom"><span>{value.length} characters</span><button className="primary-button" onClick={saveItem} disabled={!value.trim() || busy}>{busy ? "Saving…" : "Save to Inbox"} {busy ? <Loader2 size={15} /> : <Check size={15} />}</button></div>
       </div>
     </div>
   );
