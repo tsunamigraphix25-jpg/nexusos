@@ -25,9 +25,9 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .app-frame { min-height: 100vh; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; flex-direction: column; width: 254px; padding: 25px 16px 16px; color: #f5f4ef; background: var(--ink); }
 .brand-lockup { display: flex; align-items: center; gap: 10px; padding: 0 8px 27px; }
-.brand-symbol { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px 11px 11px 3px; color: var(--ink); background: var(--lime); font: 800 23px var(--display); letter-spacing: -2px; }
-.brand-symbol span, .brand-wordmark span { color: #a58eff; }
-.brand-wordmark { font: 800 19px var(--display); letter-spacing: -1px; }
+.brand-symbol { display: block; flex: 0 0 auto; width: 35px; height: 35px; object-fit: contain; }
+.brand-wordmark span, .auth-wordmark span { color: #17191d; }
+.brand-wordmark { color: #00b83d; font: 800 19px var(--display); letter-spacing: -1px; }
 .workspace-picker { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 1px solid #353840; border-radius: 10px; color: white; background: #22252b; text-align: left; }
 .workspace-avatar, .profile-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px; color: var(--ink); background: var(--violet); font: 700 12px var(--display); }
 .workspace-copy, .profile-copy { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
@@ -84,8 +84,8 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .hero-orbit { position: absolute; top: 50%; right: 14%; width: 220px; height: 220px; transform: translateY(-50%); }
 .orbit { position: absolute; inset: 12px; border: 1px solid #ffffff20; border-radius: 50%; }
 .orbit-two { inset: 37px; border-style: dashed; border-color: #caff5550; }
-.orbit-core { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 22px 22px 22px 5px; color: #191b1f; background: var(--lime); font: 800 40px var(--display); letter-spacing: -5px; transform: translate(-50%, -50%) rotate(-8deg); box-shadow: 0 0 55px #caff5530; }
-.orbit-core span { color: #9178f3; }
+.orbit-core { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 66px; height: 66px; transform: translate(-50%, -50%) rotate(-8deg); }
+.orbit-core img { display: block; width: 66px; height: 66px; object-fit: contain; }
 .orbit-spark { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 18px #a28affaa; }
 .orbit-spark-one { top: 29px; right: 48px; }
 .orbit-spark-two { bottom: 31px; left: 34px; width: 6px; height: 6px; background: var(--lime); }
@@ -190,7 +190,7 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .auth-screen { padding: 28px 18px; background: radial-gradient(circle at 82% 15%, #d9d1ff 0, transparent 28%), radial-gradient(circle at 12% 88%, #e3f6bf 0, transparent 27%), #f2f1ec; }
 .auth-card { width: min(100%, 430px); padding: 35px; border: 1px solid #e6e4dc; border-radius: 17px; background: #fbfaf6; box-shadow: 0 24px 70px #20221b12; }
 .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 42px; color: #20221b; font: 800 19px var(--display); letter-spacing: -1px; }
-.auth-brand > span > span { color: #9178f3; }
+.auth-wordmark { color: #00b83d; font: 800 21px var(--display); letter-spacing: -1px; }
 .auth-card h1 { margin: 18px 0 8px; color: #22231f; font: 700 36px/1.1 var(--display); letter-spacing: -1.8px; }
 .auth-intro { margin: 0 0 25px; color: #777970; font-size: 12px; line-height: 1.65; }
 .auth-form { display: flex; flex-direction: column; gap: 9px; }
