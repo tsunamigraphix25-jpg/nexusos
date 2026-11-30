@@ -166,7 +166,7 @@ function App() {
 
       <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`}>
         <div className="brand-lockup">
-          <div className="brand-symbol">n<span>.</span></div>
+          <img className="brand-symbol" src="/nexusos-mark.svg" alt="NexusOS" />
           <div className="brand-wordmark">Nexus<span>OS</span></div>
           <button className="icon-button sidebar-close" onClick={() => setMobileNavOpen(false)} aria-label="Close menu">
             <X size={18} />
