@@ -19,7 +19,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
   Command,
   Compass,
   FolderKanban,
@@ -191,7 +190,6 @@ function App() {
                   >
                     <Icon size={17} strokeWidth={1.8} />
                     <span>{item.label}</span>
-                    {"count" in item && <small>{item.count}</small>}
                   </button>
                 );
               })}
