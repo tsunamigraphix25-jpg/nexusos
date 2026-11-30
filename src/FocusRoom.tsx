@@ -41,12 +41,6 @@ export function FocusRoomPage() {
   useEffect(()=>{void load();},[]);
   useEffect(()=>{if(session?.status!=="active")return;const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>window.clearInterval(timer);},[session?.status,session?.started_at]);
 
-  async function saveTaskStep(value:string){
-    setStep(value);
-    if(!supabase||!session)return;
-    const {error:e}=await supabase.from("task_sessions").update({current_step:value}).eq("id",session.id);
-    if(e)setError(e.message);
-  }
   async function start() {
     if(!supabase||!selected)return;
     setSaving(true);setError("");
