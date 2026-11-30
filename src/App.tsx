@@ -103,6 +103,7 @@ function App() {
   const [captureOpen, setCaptureOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [emailConfirmed] = useState(() => new URLSearchParams(window.location.search).get("confirmed") === "true");
 
   useEffect(() => {
     if (!supabase) {
@@ -240,6 +241,7 @@ function App() {
           </div>
         </header>
 
+        {emailConfirmed && <div className="auth-confirmed-banner"><Check size={16} /> Your email is confirmed. Welcome to NexusOS.</div>}
         <div className="page-content">
           {activePage === "home" ? (
             <HomePage today={today} onCapture={() => setCaptureOpen(true)} onNavigate={navigate} />
@@ -270,7 +272,7 @@ function AuthScreen({ configured, onAuthenticated }: { configured: boolean; onAu
     setMessage("");
     const result = mode === "signin"
       ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
-      : await supabase.auth.signUp({ email: email.trim(), password });
+      : await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/?confirmed=true` } });
     setBusy(false);
     if (result.error) {
       setError(result.error.message);
@@ -279,7 +281,7 @@ function AuthScreen({ configured, onAuthenticated }: { configured: boolean; onAu
     if (result.data.session) {
       onAuthenticated?.(result.data.session);
     } else {
-      setMessage("Account created. Check your email for a confirmation link, then return here to sign in.");
+      setMessage("Account created. Check your inbox for the confirmation link. After confirming, you will return to NexusOS.");
       setMode("signin");
     }
   }
