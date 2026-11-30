@@ -406,7 +406,7 @@ function HomePage({
           </div>
           <div className="focus-empty">
             <div className="focus-mark"><Compass size={21} /></div>
-            <div><strong>Your next step starts here.</strong><p>Your daily plan will live here once we build guided planning.</p></div>
+            <div><strong>Your next step starts here.</strong><p>Your daily plan is where priorities become a realistic plan.</p></div>
           </div>
           <button className="panel-link" onClick={() => onNavigate("focus")}>Open focus room <ArrowUpRight size={15} /></button>
         </section>
@@ -418,7 +418,7 @@ function HomePage({
           </div>
           <p className="capture-description">An idea, a reminder, something to look into. Give it a place to land.</p>
           <button className="capture-launch" onClick={onCapture}><span><Plus size={16} /> Capture a thought</span><ArrowUpRight size={16} /></button>
-          <div className="capture-footnote"><span className="live-dot" /> YOUR INBOX IS READY TO BE BUILT</div>
+          <div className="capture-footnote"><span className="live-dot" /> YOUR INBOX IS READY</div>
         </section>
       </div>
 
