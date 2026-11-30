@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { TasksPage, ProjectsPage } from "./ProjectsTasks";
+import { FocusRoomPage } from "./FocusRoom";
 
 type PageId =
   | "home"
@@ -256,6 +257,8 @@ function App() {
             <TasksPage />
           ) : activePage === "projects" ? (
             <ProjectsPage />
+          ) : activePage === "focus" ? (
+            <FocusRoomPage />
           ) : (
             <ModulePlaceholder page={activePage} onBack={() => navigate("home")} />
           )}
