@@ -39,6 +39,7 @@ import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { TasksPage, ProjectsPage } from "./ProjectsTasks";
 import { FocusRoomPage } from "./FocusRoom";
 import { DailyPlanningPage } from "./DailyPlanning";
+import { ReminderCentrePage } from "./ReminderCentre";
 
 type PageId =
   | "home"
@@ -46,6 +47,7 @@ type PageId =
   | "tasks"
   | "projects"
   | "plan"
+  | "reminders"
   | "calendar"
   | "focus"
   | "memory"
@@ -65,6 +67,7 @@ const navigation = [
       { id: "inbox" as const, label: "Inbox", icon: Inbox },
       { id: "tasks" as const, label: "Tasks", icon: Check },
       { id: "plan" as const, label: "Daily plan", icon: CalendarDays },
+      { id: "reminders" as const, label: "Reminders", icon: Bell },
       { id: "projects" as const, label: "Projects", icon: FolderKanban },
       { id: "calendar" as const, label: "Calendar", icon: CalendarDays },
       { id: "focus" as const, label: "Focus room", icon: Timer },
@@ -95,6 +98,7 @@ const pageNames: Record<PageId, string> = {
   tasks: "Tasks",
   projects: "Projects",
   plan: "Daily plan",
+  reminders: "Reminders",
   calendar: "Calendar",
   focus: "Focus room",
   memory: "Memory",
@@ -244,7 +248,7 @@ function App() {
               <i />
               {isSupabaseConfigured ? "Database configured" : "Setup in progress"}
             </span>
-            <button className="icon-button notification-button" aria-label="Notifications">
+            <button className="icon-button notification-button" aria-label="Open reminders" onClick={() => navigate("reminders")}>
               <Bell size={18} />
               <i />
             </button>
@@ -263,6 +267,8 @@ function App() {
             <ProjectsPage />
           ) : activePage === "plan" ? (
             <DailyPlanningPage />
+          ) : activePage === "reminders" ? (
+            <ReminderCentrePage />
           ) : activePage === "focus" ? (
             <FocusRoomPage />
           ) : (
