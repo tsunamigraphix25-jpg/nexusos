@@ -1,0 +1,350 @@
+import { useState } from "react";
+import {
+  Activity,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Bell,
+  BookOpen,
+  Brain,
+  BriefcaseBusiness,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  Command,
+  Compass,
+  FolderKanban,
+  HeartPulse,
+  Home,
+  Inbox,
+  Lightbulb,
+  Menu,
+  Plus,
+  Search,
+  Settings2,
+  Sparkles,
+  Timer,
+  Wallet,
+  X,
+} from "lucide-react";
+import { isSupabaseConfigured } from "./lib/supabase";
+
+type PageId =
+  | "home"
+  | "inbox"
+  | "tasks"
+  | "projects"
+  | "calendar"
+  | "focus"
+  | "memory"
+  | "university"
+  | "studio"
+  | "innovation"
+  | "finance"
+  | "wellness"
+  | "insights"
+  | "settings";
+
+const navigation = [
+  {
+    label: "YOUR SPACE",
+    items: [
+      { id: "home" as const, label: "Overview", icon: Home },
+      { id: "inbox" as const, label: "Inbox", icon: Inbox, count: "0" },
+      { id: "tasks" as const, label: "Tasks", icon: Check },
+      { id: "projects" as const, label: "Projects", icon: FolderKanban },
+      { id: "calendar" as const, label: "Calendar", icon: CalendarDays },
+      { id: "focus" as const, label: "Focus room", icon: Timer },
+      { id: "memory" as const, label: "Memory", icon: Brain },
+    ],
+  },
+  {
+    label: "WORK & GROWTH",
+    items: [
+      { id: "university" as const, label: "University", icon: BookOpen },
+      { id: "studio" as const, label: "Creative studio", icon: BriefcaseBusiness },
+      { id: "innovation" as const, label: "Innovation", icon: Lightbulb },
+    ],
+  },
+  {
+    label: "LIFE",
+    items: [
+      { id: "finance" as const, label: "Finance", icon: Wallet },
+      { id: "wellness" as const, label: "Life & wellness", icon: HeartPulse },
+      { id: "insights" as const, label: "Insights", icon: Activity },
+    ],
+  },
+];
+
+const pageNames: Record<PageId, string> = {
+  home: "Overview",
+  inbox: "Inbox",
+  tasks: "Tasks",
+  projects: "Projects",
+  calendar: "Calendar",
+  focus: "Focus room",
+  memory: "Memory",
+  university: "University",
+  studio: "Creative studio",
+  innovation: "Innovation",
+  finance: "Finance",
+  wellness: "Life & wellness",
+  insights: "Insights",
+  settings: "Settings",
+};
+
+function App() {
+  const [activePage, setActivePage] = useState<PageId>("home");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [captureOpen, setCaptureOpen] = useState(false);
+
+  const today = new Intl.DateTimeFormat("en", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+
+  function navigate(page: PageId) {
+    setActivePage(page);
+    setMobileNavOpen(false);
+  }
+
+  return (
+    <div className="app-frame">
+      {mobileNavOpen && (
+        <button
+          className="mobile-scrim"
+          aria-label="Close navigation"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
+      <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`}>
+        <div className="brand-lockup">
+          <div className="brand-symbol">n<span>.</span></div>
+          <div className="brand-wordmark">nexus<span>os</span></div>
+          <button className="icon-button sidebar-close" onClick={() => setMobileNavOpen(false)} aria-label="Close menu">
+            <X size={18} />
+          </button>
+        </div>
+
+        <button className="workspace-picker">
+          <div className="workspace-avatar">S</div>
+          <div className="workspace-copy">
+            <strong>Personal workspace</strong>
+            <span>Samuel's space</span>
+          </div>
+          <ChevronDown size={15} />
+        </button>
+
+        <div className="nav-scroll">
+          {navigation.map((section) => (
+            <div className="nav-section" key={section.label}>
+              <div className="nav-section-label">{section.label}</div>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    className={`nav-link ${activePage === item.id ? "nav-link-active" : ""}`}
+                    key={item.id}
+                    onClick={() => navigate(item.id)}
+                  >
+                    <Icon size={17} strokeWidth={1.8} />
+                    <span>{item.label}</span>
+                    {"count" in item && <small>{item.count}</small>}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
+        <div className="sidebar-footer">
+          <button className={`nav-link ${activePage === "settings" ? "nav-link-active" : ""}`} onClick={() => navigate("settings")}>
+            <Settings2 size={17} strokeWidth={1.8} />
+            <span>Settings</span>
+          </button>
+          <div className="profile-card">
+            <div className="profile-avatar">SS</div>
+            <div className="profile-copy">
+              <strong>Samuel Songolo</strong>
+              <span>Personal account</span>
+            </div>
+            <button className="profile-more" aria-label="Profile options">
+              <ChevronDown size={15} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main className="main-panel">
+        <header className="topbar">
+          <div className="topbar-leading">
+            <button className="icon-button mobile-menu-button" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation">
+              <Menu size={19} />
+            </button>
+            <div className="breadcrumb">
+              <span>Workspace</span>
+              <ChevronRight size={14} />
+              <strong>{pageNames[activePage]}</strong>
+            </div>
+          </div>
+          <div className="topbar-trailing">
+            <button className="search-trigger" aria-label="Search">
+              <Search size={15} />
+              <span>Search anything</span>
+              <kbd><Command size={10} /> K</kbd>
+            </button>
+            <span className={`system-status ${isSupabaseConfigured ? "status-ready" : ""}`}>
+              <i />
+              {isSupabaseConfigured ? "Database configured" : "Setup in progress"}
+            </span>
+            <button className="icon-button notification-button" aria-label="Notifications">
+              <Bell size={18} />
+              <i />
+            </button>
+          </div>
+        </header>
+
+        <div className="page-content">
+          {activePage === "home" ? (
+            <HomePage today={today} onCapture={() => setCaptureOpen(true)} onNavigate={navigate} />
+          ) : (
+            <ModulePlaceholder page={activePage} onBack={() => navigate("home")} />
+          )}
+        </div>
+      </main>
+
+      {captureOpen && <CaptureDialog onClose={() => setCaptureOpen(false)} />}
+    </div>
+  );
+}
+
+function HomePage({
+  today,
+  onCapture,
+  onNavigate,
+}: {
+  today: string;
+  onCapture: () => void;
+  onNavigate: (page: PageId) => void;
+}) {
+  return (
+    <div className="home-view">
+      <div className="welcome-row">
+        <div>
+          <div className="eyebrow"><span className="eyebrow-line" /> YOUR DAY, WITH ROOM TO THINK</div>
+          <h1>Make room for<br /><span>what matters.</span></h1>
+          <p className="welcome-subtitle">A little more clarity. A little less noise.</p>
+        </div>
+        <div className="date-stamp">
+          <span className="date-label">TODAY</span>
+          <strong>{today.split(",")[0]}</strong>
+          <span>{today.substring(today.indexOf(",") + 2)}</span>
+        </div>
+      </div>
+
+      <div className="hero-strip">
+        <div className="hero-strip-copy">
+          <div className="hero-kicker"><Sparkles size={13} /> YOUR PERSONAL COMMAND CENTRE</div>
+          <h2>Start where you are.</h2>
+          <p>Capture the thought. Find the next step. Build momentum from there.</p>
+        </div>
+        <div className="hero-orbit" aria-hidden="true">
+          <div className="orbit orbit-one" />
+          <div className="orbit orbit-two" />
+          <div className="orbit-core">n<span>.</span></div>
+          <div className="orbit-spark orbit-spark-one" />
+          <div className="orbit-spark orbit-spark-two" />
+        </div>
+        <div className="hero-index">Nº 001 <span>—</span> YOUR SPACE</div>
+      </div>
+
+      <div className="section-heading">
+        <div>
+          <span className="section-overline">THE ESSENTIALS</span>
+          <h2>Your workspace</h2>
+        </div>
+        <button className="text-action" onClick={() => onNavigate("insights")}>View insights <ArrowUpRight size={15} /></button>
+      </div>
+
+      <div className="workspace-grid">
+        <button className="workspace-card card-lime" onClick={() => onNavigate("inbox")}>
+          <div className="workspace-card-top"><span className="card-icon"><Inbox size={18} /></span><ArrowUpRight size={17} /></div>
+          <div className="workspace-card-bottom"><span>01 / CAPTURE</span><strong>Inbox</strong><small>Get it out of your head.</small></div>
+        </button>
+        <button className="workspace-card card-violet" onClick={() => onNavigate("tasks")}>
+          <div className="workspace-card-top"><span className="card-icon"><Check size={18} /></span><ArrowUpRight size={17} /></div>
+          <div className="workspace-card-bottom"><span>02 / EXECUTE</span><strong>Tasks</strong><small>Turn intention into action.</small></div>
+        </button>
+        <button className="workspace-card card-paper" onClick={() => onNavigate("projects")}>
+          <div className="workspace-card-top"><span className="card-icon"><FolderKanban size={18} /></span><ArrowUpRight size={17} /></div>
+          <div className="workspace-card-bottom"><span>03 / BUILD</span><strong>Projects</strong><small>Keep the bigger picture close.</small></div>
+        </button>
+      </div>
+
+      <div className="lower-grid">
+        <section className="surface-panel focus-panel">
+          <div className="panel-heading">
+            <div><span className="section-overline">A PLACE TO BEGIN</span><h3>Today's focus</h3></div>
+            <span className="panel-number">01</span>
+          </div>
+          <div className="focus-empty">
+            <div className="focus-mark"><Compass size={21} /></div>
+            <div><strong>Your next step starts here.</strong><p>Your daily plan will live here once we build guided planning.</p></div>
+          </div>
+          <button className="panel-link" onClick={() => onNavigate("focus")}>Open focus room <ArrowUpRight size={15} /></button>
+        </section>
+
+        <section className="surface-panel capture-panel">
+          <div className="panel-heading">
+            <div><span className="section-overline">CLEAR YOUR HEAD</span><h3>Quick capture</h3></div>
+            <span className="capture-plus"><Plus size={17} /></span>
+          </div>
+          <p className="capture-description">An idea, a reminder, something to look into. Give it a place to land.</p>
+          <button className="capture-launch" onClick={onCapture}><span><Plus size={16} /> Capture a thought</span><ArrowUpRight size={16} /></button>
+          <div className="capture-footnote"><span className="live-dot" /> YOUR INBOX IS READY TO BE BUILT</div>
+        </section>
+      </div>
+
+      <footer className="home-footer">
+        <span>NEXUSOS / PERSONAL OPERATING SYSTEM</span>
+        <span>MAKE SPACE FOR YOUR NEXT MOVE <ArrowDownLeft size={12} /></span>
+      </footer>
+    </div>
+  );
+}
+
+function ModulePlaceholder({ page, onBack }: { page: PageId; onBack: () => void }) {
+  const Icon = page === "settings" ? Settings2 : page === "calendar" ? CalendarDays : page === "memory" ? Brain : page === "innovation" ? Lightbulb : page === "finance" ? Wallet : page === "wellness" ? HeartPulse : page === "university" ? BookOpen : page === "studio" ? BriefcaseBusiness : page === "focus" ? Timer : page === "inbox" ? Inbox : page === "projects" ? FolderKanban : page === "insights" ? Activity : Check;
+  return (
+    <div className="module-view">
+      <div className="eyebrow"><span className="eyebrow-line" /> NEXUSOS / WORKSPACE</div>
+      <div className="module-icon"><Icon size={23} /></div>
+      <h1>{pageNames[page]}</h1>
+      <p>This space has been mapped into the NexusOS architecture. We'll build it in its planned development phase.</p>
+      <button className="secondary-button" onClick={onBack}><ChevronLeft size={16} /> Back to overview</button>
+      <div className="module-index">MODULE / {page.toUpperCase()} / IN DEVELOPMENT</div>
+    </div>
+  );
+}
+
+function CaptureDialog({ onClose }: { onClose: () => void }) {
+  const [value, setValue] = useState("");
+  return (
+    <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="capture-dialog" role="dialog" aria-modal="true" aria-labelledby="capture-title">
+        <div className="dialog-top"><span>QUICK CAPTURE / 001</span><button className="icon-button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
+        <h2 id="capture-title">What's on your mind?</h2>
+        <p>Give that thought somewhere to land. We'll connect this to your Inbox when the data layer is ready.</p>
+        <textarea autoFocus value={value} onChange={(event) => setValue(event.target.value)} placeholder="A task, idea, commitment, question..." />
+        <div className="dialog-bottom"><span>{value.length} characters</span><button className="primary-button" onClick={onClose} disabled={!value.trim()}>Got it <Check size={15} /></button></div>
+      </div>
+    </div>
+  );
+}
+
+export default App;
