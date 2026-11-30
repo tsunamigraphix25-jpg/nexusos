@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, CirclePlay, Clock3, Loader2, Pause, Play, RotateCcw, Sparkles } from "lucide-react";
+import { Check, CirclePlay, Loader2, Pause, Play, Sparkles } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
 type Task = { id:string; title:string; description:string|null; status:string; priority:string; next_action:string|null; estimated_minutes:number|null; };
