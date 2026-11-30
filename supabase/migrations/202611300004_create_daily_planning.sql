@@ -39,7 +39,7 @@ create policy "Users can view their own daily plan items" on public.daily_plan_i
 drop policy if exists "Users can create their own daily plan items" on public.daily_plan_items;
 create policy "Users can create their own daily plan items" on public.daily_plan_items for insert to authenticated with check (exists(select 1 from public.daily_plans p where p.id=plan_id and p.user_id=auth.uid()) and exists(select 1 from public.tasks t where t.id=task_id and t.user_id=auth.uid()));
 drop policy if exists "Users can update their own daily plan items" on public.daily_plan_items;
-create policy "Users can update their own daily plan items" on public.daily_plan_items for update to authenticated using (exists(select 1 from public.daily_plans p where p.id=plan_id and p.user_id=auth.uid())) with check (exists(select 1 from public.daily_plans p where p.id=plan_id and p.user_id=auth.uid()));
+create policy "Users can update their own daily plan items" on public.daily_plan_items for update to authenticated using (exists(select 1 from public.daily_plans p where p.id=plan_id and p.user_id=auth.uid())) with check (exists(select 1 from public.daily_plans p where p.id=plan_id and p.user_id=auth.uid()) and exists(select 1 from public.tasks t where t.id=task_id and t.user_id=auth.uid()));
 drop policy if exists "Users can delete their own daily plan items" on public.daily_plan_items;
 create policy "Users can delete their own daily plan items" on public.daily_plan_items for delete to authenticated using (exists(select 1 from public.daily_plans p where p.id=plan_id and p.user_id=auth.uid()));
 grant select,insert,update,delete on public.daily_plan_items to authenticated;
