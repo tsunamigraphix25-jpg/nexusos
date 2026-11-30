@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bell, CalendarClock, Check, CheckCheck, Circle, Clock3, Loader2, Plus, Trash2, X } from "lucide-react";
+import type { FormEvent } from "react";
+import { Bell, CalendarClock, Check, CheckCheck, Circle, Loader2, Plus, Trash2, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
 type Reminder = {
@@ -52,7 +53,7 @@ export function ReminderCentrePage() {
   const upcoming = active.filter(r => new Date(r.remind_at).getTime() >= now);
   const taskName = (id: string | null) => id ? tasks.find(t => t.id === id)?.title ?? "Linked task" : null;
 
-  async function createReminder(event: React.FormEvent<HTMLFormElement>) {
+  async function createReminder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !title.trim()) return;
     setSaving(true); setError("");
