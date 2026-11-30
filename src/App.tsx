@@ -203,7 +203,7 @@ function App() {
             <div className="profile-avatar">SS</div>
             <div className="profile-copy">
               <strong>{session.user.email ?? "NexusOS account"}</strong>
-              <span>Personal account</span>
+              <span>{session.user.email_confirmed_at ? "Email confirmed" : "Personal account"}</span>
             </div>
             <button className="profile-more" aria-label="Sign out" title="Sign out" onClick={() => supabase?.auth.signOut()}>
               <ChevronDown size={15} />
