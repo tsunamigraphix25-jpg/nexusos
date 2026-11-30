@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
 import {
   Activity,
   ArrowDownLeft,
@@ -29,7 +30,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { isSupabaseConfigured } from "./lib/supabase";
+import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
 type PageId =
   | "home"
@@ -99,6 +100,23 @@ function App() {
   const [activePage, setActivePage] = useState<PageId>("home");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   const today = new Intl.DateTimeFormat("en", {
     weekday: "long",
@@ -110,6 +128,18 @@ function App() {
   function navigate(page: PageId) {
     setActivePage(page);
     setMobileNavOpen(false);
+  }
+
+  if (authLoading) {
+    return <div className="auth-loading"><div className="brand-symbol">n<span>.</span></div><span>Preparing your space…</span></div>;
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    return <AuthScreen configured={false} />;
+  }
+
+  if (!session) {
+    return <AuthScreen configured onAuthenticated={setSession} />;
   }
 
   return (
@@ -170,10 +200,10 @@ function App() {
           <div className="profile-card">
             <div className="profile-avatar">SS</div>
             <div className="profile-copy">
-              <strong>Samuel Songolo</strong>
+              <strong>{session.user.email ?? "NexusOS account"}</strong>
               <span>Personal account</span>
             </div>
-            <button className="profile-more" aria-label="Profile options">
+            <button className="profile-more" aria-label="Sign out" title="Sign out" onClick={() => supabase?.auth.signOut()}>
               <ChevronDown size={15} />
             </button>
           </div>
@@ -220,6 +250,65 @@ function App() {
 
       {captureOpen && <CaptureDialog onClose={() => setCaptureOpen(false)} />}
     </div>
+  );
+}
+
+function AuthScreen({ configured, onAuthenticated }: { configured: boolean; onAuthenticated?: (session: Session | null) => void }) {
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    const result = mode === "signin"
+      ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
+      : await supabase.auth.signUp({ email: email.trim(), password });
+    setBusy(false);
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    if (result.data.session) {
+      onAuthenticated?.(result.data.session);
+    } else {
+      setMessage("Account created. Check your email for a confirmation link, then return here to sign in.");
+      setMode("signin");
+    }
+  }
+
+  return (
+    <main className="auth-screen">
+      <div className="auth-card">
+        <div className="auth-brand"><div className="brand-symbol">n<span>.</span></div><span>nexus<span>os</span></span></div>
+        <div className="eyebrow"><span className="eyebrow-line" /> YOUR PERSONAL SPACE</div>
+        <h1>{configured ? (mode === "signin" ? "Welcome back." : "Create your space.") : "Almost ready."}</h1>
+        <p className="auth-intro">{configured ? "Sign in to pick up where your mind left off." : "Add your Supabase project credentials to connect NexusOS."}</p>
+        {!configured ? (
+          <div className="auth-notice">Supabase is not configured yet. Check that your <code>.env.local</code> file contains the project URL and publishable key, then restart the development server.</div>
+        ) : (
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <label htmlFor="auth-email">Email address</label>
+            <input id="auth-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            <label htmlFor="auth-password">Password</label>
+            <input id="auth-password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+            {error && <div className="auth-error" role="alert">{error}</div>}
+            {message && <div className="auth-message" role="status">{message}</div>}
+            <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"} <ArrowUpRight size={15} /></button>
+            <button className="auth-switch" type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setMessage(""); }}>
+              {mode === "signin" ? "New to NexusOS? Create an account" : "Already have an account? Sign in"}
+            </button>
+          </form>
+        )}
+        <div className="auth-foot">NEXUSOS / PRIVATE BY DESIGN</div>
+      </div>
+    </main>
   );
 }
 
