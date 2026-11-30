@@ -38,7 +38,7 @@ export function DailyPlanningPage(){
   }
   const [i,t]=await Promise.all([
    supabase.from("daily_plan_items").select("id,plan_id,task_id,position,planned_minutes").eq("plan_id",found.id).order("position"),
-   supabase.from("tasks").select("id,title,status,priority,due_at,estimated_minutes,project_id").not("status","in","(done,cancelled)").order("due_at",{ascending:true,nullsFirst:false})
+   supabase.from("tasks").select("id,title,status,priority,due_at,estimated_minutes,project_id").order("due_at",{ascending:true,nullsFirst:false})
   ]);
   if(i.error)setError(i.error.message);else setItems((i.data??[]) as PlanItem[]);
   if(t.error)setError(t.error.message);else setTasks((t.data??[]) as Task[]);
@@ -47,7 +47,7 @@ export function DailyPlanningPage(){
  useEffect(()=>{void load();},[date]);
  const plannedTasks=useMemo(()=>items.map(item=>({item,task:tasks.find(t=>t.id===item.task_id)})).filter(x=>x.task),[items,tasks]);
  const plannedMinutes=items.reduce((sum,item)=>sum+item.planned_minutes,0);
- const availableTasks=tasks.filter(t=>!items.some(i=>i.task_id===t.id)).sort((a,b)=>{
+ const availableTasks=tasks.filter(t=>(t.status==="todo"||t.status==="in_progress")&&!items.some(i=>i.task_id===t.id)).sort((a,b)=>{
   const ad=a.due_at?new Date(a.due_at).getTime():Number.MAX_SAFE_INTEGER;
   const bd=b.due_at?new Date(b.due_at).getTime():Number.MAX_SAFE_INTEGER;
   return ad-bd || (priorityRank[a.priority]??2)-(priorityRank[b.priority]??2);
