@@ -143,7 +143,7 @@ function App() {
   }
 
   if (authLoading) {
-    return <div className="auth-loading"><div className="brand-symbol">n<span>.</span></div><span>Preparing your space…</span></div>;
+    return <div className="auth-loading"><img className="brand-symbol" src="/nexusos-mark.svg" alt="NexusOS" /><span>Preparing your space…</span></div>;
   }
 
   if (!isSupabaseConfigured || !supabase) {
@@ -167,7 +167,7 @@ function App() {
       <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`}>
         <div className="brand-lockup">
           <div className="brand-symbol">n<span>.</span></div>
-          <div className="brand-wordmark">nexus<span>os</span></div>
+          <div className="brand-wordmark">Nexus<span>OS</span></div>
           <button className="icon-button sidebar-close" onClick={() => setMobileNavOpen(false)} aria-label="Close menu">
             <X size={18} />
           </button>
@@ -309,7 +309,7 @@ function AuthScreen({ configured, onAuthenticated }: { configured: boolean; onAu
   return (
     <main className="auth-screen">
       <div className="auth-card">
-        <div className="auth-brand"><div className="brand-symbol">n<span>.</span></div><span>nexus<span>os</span></span></div>
+        <div className="auth-brand"><img className="brand-symbol" src="/nexusos-mark.svg" alt="NexusOS" /><span className="auth-wordmark">Nexus<span>OS</span></span></div>
         <div className="eyebrow"><span className="eyebrow-line" /> YOUR PERSONAL SPACE</div>
         <h1>{configured ? (mode === "signin" ? "Welcome back." : "Create your space.") : "Almost ready."}</h1>
         <p className="auth-intro">{configured ? "Sign in to pick up where your mind left off." : "Add your Supabase project credentials to connect NexusOS."}</p>
@@ -368,7 +368,7 @@ function HomePage({
         <div className="hero-orbit" aria-hidden="true">
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />
-          <div className="orbit-core">n<span>.</span></div>
+          <div className="orbit-core"><img src="/nexusos-mark.svg" alt="" /></div>
           <div className="orbit-spark orbit-spark-one" />
           <div className="orbit-spark orbit-spark-two" />
         </div>
