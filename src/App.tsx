@@ -255,7 +255,7 @@ function App() {
             <InboxPage onCapture={() => setCaptureOpen(true)} />
           ) : (
             <ModulePlaceholder page={activePage} onBack={() => navigate("home")} />
-          )
+          )}
         </div>
       </main>
 
