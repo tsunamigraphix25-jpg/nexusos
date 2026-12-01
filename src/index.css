@@ -362,3 +362,147 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .academic-inline-form { display:flex; gap:8px; margin-bottom:12px; }.academic-inline-form input { flex:1; }.academic-filter-course { max-width:400px; margin-bottom:14px; }.academic-topic-picker { display:flex; flex-direction:column; gap:8px; }.academic-topic-picker p { color:var(--muted,#92968f); font-size:11px; margin:0; }.academic-topic-picker label { display:flex; align-items:center; gap:8px; color:var(--text,#f2f3ed); }.academic-topic-picker input { accent-color:var(--lime,#b7ff0a); }.academic-optional { opacity:.65; }.assessment-state.done { background:rgba(113,201,155,.12); color:#71c99b; }.academic-assessment-main { display:flex; flex-direction:column; gap:5px; flex:1; }.academic-assessment-main > strong { font-size:14px; }.academic-assessment-main > span:last-child { color:var(--muted,#92968f); font-size:11px; }.academic-score { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }.academic-score span { color:var(--lime,#b7ff0a); font-size:12px; }.academic-score-entry { display:flex; gap:7px; align-items:center; }.academic-score-entry input { width:90px; }.academic-score-entry button { white-space:nowrap; }
 @media (max-width:850px) { .academic-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }.risk-matrix { grid-template-columns:repeat(2,minmax(0,1fr)); }.academic-course-layout { grid-template-columns:1fr; }.academic-course-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:560px) { .academic-heading { align-items:flex-start; flex-direction:column; }.academic-heading .button-primary { width:100%; justify-content:center; }.academic-section { padding:15px; }.academic-metrics { gap:8px; }.academic-metrics article { padding:13px; }.academic-metrics article strong { font-size:25px; }.academic-risk-card,.academic-assessment-card { align-items:flex-start; flex-direction:column; }.risk-due { min-width:0; }.academic-form-grid,.academic-topic-controls { grid-template-columns:1fr; }.academic-course-list { grid-template-columns:1fr 1fr; }.academic-topic-top { align-items:flex-start; flex-direction:column; }.academic-score-entry { width:100%; }.academic-score-entry input { flex:1; }.academic-assessment-row time { white-space:nowrap; }.academic-tabs { overflow-x:auto; }.academic-tabs button { white-space:nowrap; padding:11px 10px; } }
+
+
+/* Accessibility: contrast correction pass (WCAG AA target for normal text) */
+/* Keep the product's light workspace / dark sidebar visual system consistent. */
+:root {
+  --muted: #62645d;
+  --line: #d8d6cd;
+  --paper: #fbfaf6;
+}
+.sidebar .nav-section-label { color: #a4a79f; }
+.sidebar .workspace-copy span,
+.sidebar .profile-copy span { color: #b8bbb3; }
+.sidebar .workspace-picker > svg,
+.sidebar .profile-more { color: #b8bbb3; }
+.breadcrumb { color: #66685f; }
+.system-status { color: #66685f; }
+.search-trigger,
+.search-trigger kbd { color: #5d5f57; }
+.eyebrow,
+.welcome-subtitle,
+.date-stamp,
+.section-overline,
+.text-action,
+.panel-link,
+.capture-description,
+.inbox-heading p,
+.inbox-tab,
+.inbox-item-body > p,
+.focus-empty p,
+.module-view p,
+.auth-intro,
+.auth-loading,
+.inbox-item-meta,
+.daily-muted,
+.reminder-muted { color: #5f6159; }
+.date-label,
+.home-footer,
+.module-index,
+.capture-footnote,
+.auth-foot,
+.dialog-bottom { color: #66685f; }
+.focus-mark,
+.module-icon,
+.inbox-item-mark,
+.inbox-empty-icon { color: #5b49b5; }
+.status-backlog,
+.priority-label { color: #5f6159; }
+.status-on_hold { color: #754b16; }
+.focus-selected-hint { color: #5b49b5; }
+.daily-item-actions button,
+.daily-candidate > button { color: #5f6159; }
+.reminder-view-tabs button.active,
+.reminder-card-icon,
+.is-pending { color: #075d2a; }
+.reminder-card-icon.reminder-overdue,
+.is-overdue { color: #854000; }
+.is-resolved { color: #46564a; }
+
+/* Academic Command Centre uses the same readable light surfaces as the rest of NexusOS. */
+.academic-page { color: #22231f; }
+.academic-metrics article,
+.academic-section,
+.academic-form {
+  color: #22231f;
+  background: #fbfaf6;
+  border-color: #d8d6cd;
+}
+.academic-heading h1,
+.academic-section-heading h2,
+.academic-metrics article strong,
+.academic-risk-card h3,
+.academic-topic-top strong,
+.academic-topics-heading strong,
+.academic-assessment-main > strong,
+.academic-course-title h3,
+.academic-empty strong { color: #22231f; }
+.academic-heading p,
+.academic-section-heading p,
+.academic-metrics article span,
+.academic-metrics article small,
+.risk-row > span,
+.academic-risk-card ul,
+.risk-due small,
+.risk-due span,
+.academic-disclaimer,
+.academic-footnote,
+.academic-assessment-row div span,
+.academic-assessment-row time,
+.academic-course-list button span,
+.academic-course-list button small,
+.academic-course-title p,
+.academic-topic-controls label,
+.academic-topic-picker p,
+.academic-form label,
+.academic-filter-course label,
+.academic-empty,
+.academic-loading { color: #5f6159; }
+.risk-row { background: #f4f2eb; border-color: #d8d6cd; color: #22231f; }
+.risk-extreme { background: #fff0ef; border-color: #d98b87; }
+.risk-high { background: #fff4e8; border-color: #d9a16d; }
+.risk-medium { background: #fffbe8; border-color: #d2c36c; }
+.risk-low { background: #edf6ef; border-color: #9dbca5; }
+.risk-pill { background: #edf6ef; color: #245b35; }
+.risk-pill-extreme { background: #fde9e8; color: #922f2a; }
+.risk-pill-high { background: #fff0df; color: #854000; }
+.risk-pill-medium { background: #fff8d9; color: #695500; }
+.risk-pill-low { background: #edf6ef; color: #245b35; }
+.academic-form input,
+.academic-form select,
+.academic-inline-form input,
+.academic-filter-course select,
+.academic-topic-top select,
+.academic-score-entry input {
+  color: #22231f;
+  background: #fffefa;
+  border-color: #b9b7ad;
+}
+.academic-course-list button { color: #22231f; border-color: #d8d6cd; }
+.academic-course-list button.selected { background: #f1f8df; border-color: #6d8c2d; }
+.academic-topic-list article,
+.academic-risk-card,
+.academic-assessment-card { border-color: #d8d6cd; background: #fffefa; }
+.academic-topic-controls label strong { color: #22231f; }
+.academic-course-title > strong,
+.academic-score span { color: #426a13; }
+.academic-section-icon { color: #426a13; background: #edf5dc; }
+.academic-assessment-row > svg { color: #426a13; }
+.academic-progress { background: #e2e0d7; }
+.academic-progress i { background: #668c25; }
+.academic-topic-controls input,
+.academic-topic-picker input { accent-color: #52751b; }
+.academic-tabs button { color: #5f6159; }
+.academic-tabs button.active { color: #426a13; border-bottom-color: #668c25; }
+.academic-empty svg { color: #52751b; }
+.academic-score-entry input::placeholder,
+.academic-form input::placeholder,
+.academic-inline-form input::placeholder { color: #686a62; opacity: 1; }
+.academic-form input:focus,
+.academic-form select:focus,
+.academic-inline-form input:focus,
+.academic-filter-course select:focus,
+.academic-topic-top select:focus,
+.academic-score-entry input:focus { border-color: #52751b; outline: 2px solid #52751b; outline-offset: 1px; }
+:where(button,a,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid #5b49b5; outline-offset: 3px; }
