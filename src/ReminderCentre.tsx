@@ -14,6 +14,12 @@ function localDateTime(date: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+function tomorrowAtNine() {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  date.setHours(9, 0, 0, 0);
+  return date;
+}
 function formatDate(value: string) {
   return new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 }
@@ -122,7 +128,7 @@ export function ReminderCentrePage() {
         <button type="button" onClick={() => void snoozeReminder(reminder.id, 15)}>15 min</button>
         <button type="button" onClick={() => void snoozeReminder(reminder.id, 60)}>1 hour</button>
         <button type="button" onClick={() => void snoozeReminder(reminder.id, 180)}>3 hours</button>
-        <button type="button" onClick={() => void snoozeReminder(reminder.id, Math.max(1, Math.ceil((new Date(new Date().setHours(9,0,0,0)).getTime() + (new Date().getHours() >= 9 ? 86400000 : 0) - Date.now()) / 60000)))}>Tomorrow 9 AM</button>
+        <button type="button" onClick={() => void snoozeReminder(reminder.id, Math.max(1, Math.ceil((tomorrowAtNine().getTime() - Date.now()) / 60000)))}>Tomorrow 9 AM</button>
         <button type="button" className="reminder-custom-toggle" onClick={() => { setRescheduleId(rescheduleId === reminder.id ? null : reminder.id); setRescheduleAt(localDateTime(new Date(reminder.remind_at))); }}>Custom time</button>
         {rescheduleId === reminder.id && <div className="reminder-reschedule-form"><input aria-label="New reminder date and time" type="datetime-local" value={rescheduleAt} onChange={e => setRescheduleAt(e.target.value)}/><button type="button" className="button-primary button-small" disabled={!rescheduleAt} onClick={() => void saveReschedule(reminder.id)}>Save time</button></div>}
       </div>}
