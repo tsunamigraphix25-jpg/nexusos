@@ -23,6 +23,7 @@ export function LearningHubPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedId, setSelectedId] = useState("");
+  const [activeStage, setActiveStage] = useState<Stage>("captured");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +35,7 @@ export function LearningHubPage() {
   const [taskId, setTaskId] = useState("");
 
   const selected = entries.find((entry) => entry.id === selectedId) ?? entries[0] ?? null;
-  const currentStage = selected ? stages[stageIndex(selected.stage)] : stages[0];
+  const currentStage = stages[stageIndex(activeStage)];
   const currentNote = selected && currentStage.field ? selected[currentStage.field] ?? "" : "";
   const counts = useMemo(() => ({
     total: entries.length,
@@ -82,7 +83,7 @@ export function LearningHubPage() {
     setSaving(true); setError("");
     const updates: Record<string, string | null> = {};
     if (currentStage.field) updates[currentStage.field] = note.trim() || null;
-    if (nextStage) updates.stage = nextStage;
+    if (nextStage && stageIndex(nextStage) > stageIndex(selected.stage)) updates.stage = nextStage;
     const { data, error: updateError } = await supabase.from("learning_entries").update(updates).eq("id", selected.id).select("*").single();
     setSaving(false);
     if (updateError) { setError(updateError.message); return; }
@@ -91,13 +92,16 @@ export function LearningHubPage() {
 
   function selectEntry(entry: Entry) {
     setSelectedId(entry.id);
+    setActiveStage(entry.stage);
     const stage = stages[stageIndex(entry.stage)];
     setNote(stage.field ? entry[stage.field] ?? "" : "");
     setError("");
   }
   useEffect(() => {
     if (!selected) { setNote(""); return; }
-    setNote(currentStage.field ? selected[currentStage.field] ?? "" : "");
+    setActiveStage(selected.stage);
+    const stage = stages[stageIndex(selected.stage)];
+    setNote(stage.field ? selected[stage.field] ?? "" : "");
   }, [selectedId, selected?.stage]);
 
   return (
@@ -120,10 +124,10 @@ export function LearningHubPage() {
           <aside className="learning-list-panel"><div className="learning-list-heading"><span>YOUR LEARNING</span><strong>{entries.length}</strong></div>{entries.map((entry) => <button key={entry.id} className={selected?.id === entry.id ? "learning-list-item active" : "learning-list-item"} onClick={() => selectEntry(entry)}><span className="learning-list-icon"><BookOpen size={15} /></span><span className="learning-list-copy"><strong>{entry.title}</strong><small>{entry.subject || "General"} · {stages[stageIndex(entry.stage)].label}</small></span><ChevronRight size={14} /></button>)}</aside>
           {selected && <section className="learning-detail">
             <div className="learning-detail-top"><div><div className="section-overline">{selected.subject || "PERSONAL LEARNING"} / {selected.source || "NO SOURCE ADDED"}</div><h2>{selected.title}</h2><p>{selected.task_id ? `Linked to: ${tasks.find((task) => task.id === selected.task_id)?.title ?? "A task"}` : "A learning entry in your personal knowledge journey"}</p></div><span className="learning-stage-badge">{currentStage.label}</span></div>
-            <div className="learning-stage-track">{stages.map((stage, index) => <button key={stage.id} className={index <= stageIndex(selected.stage) ? "learning-stage-step complete" : "learning-stage-step"} onClick={() => { setNote(stage.field ? selected[stage.field] ?? "" : ""); if (index < stageIndex(selected.stage)) void saveProgress(stage.id); }}><span>{index < stageIndex(selected.stage) ? <Check size={13} /> : index === stageIndex(selected.stage) ? <Circle size={12} /> : index + 1}</span><small>{stage.label}</small></button>)}</div>
-            <div className="learning-editor"><div className="learning-editor-heading"><div><span className="section-overline">STAGE {stageIndex(selected.stage) + 1} / 05</span><h3>{currentStage.prompt}</h3><p>{currentStage.hint}</p></div></div>
-              {selected.stage === "captured" ? <div className="learning-capture-summary"><BookOpen size={18} /><div><strong>Entry captured.</strong><p>Next, explain the idea in your own words. You do not need perfect notes. Start with what makes sense so far.</p></div></div> : <textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Write freely. Your notes are private to your account." rows={7} />}
-              <div className="learning-editor-actions">{currentStage.field && <button className="button-secondary" onClick={() => void saveProgress()} disabled={saving}><Save size={14} /> Save notes</button>}{selected.stage !== "reviewed" && <button className="button-primary" onClick={() => void saveProgress(stages[stageIndex(selected.stage)+1].id)} disabled={saving}>{saving ? "Saving…" : `Save and move to ${stages[stageIndex(selected.stage)+1].label}`} <ChevronRight size={15} /></button>}</div>
+            <div className="learning-stage-track">{stages.map((stage, index) => <button key={stage.id} className={`${index <= stageIndex(selected.stage) ? "learning-stage-step complete" : "learning-stage-step"} ${activeStage === stage.id ? "current" : ""}`} disabled={index > stageIndex(selected.stage)} onClick={() => { setActiveStage(stage.id); setNote(stage.field ? selected[stage.field] ?? "" : ""); }}><span>{index < stageIndex(selected.stage) ? <Check size={13} /> : index === stageIndex(selected.stage) ? <Circle size={12} /> : index + 1}</span><small>{stage.label}</small></button>)}</div>
+            <div className="learning-editor"><div className="learning-editor-heading"><div><span className="section-overline">STAGE {stageIndex(activeStage) + 1} / 05</span><h3>{currentStage.prompt}</h3><p>{currentStage.hint}</p></div></div>
+              {activeStage === "captured" ? <div className="learning-capture-summary"><BookOpen size={18} /><div><strong>Entry captured.</strong><p>Next, explain the idea in your own words. You do not need perfect notes. Start with what makes sense so far.</p></div></div> : <textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Write freely. Your notes are private to your account." rows={7} />}
+              <div className="learning-editor-actions">{currentStage.field && <button className="button-secondary" onClick={() => void saveProgress()} disabled={saving}><Save size={14} /> Save notes</button>}{activeStage !== "reviewed" && <button className="button-primary" onClick={() => void saveProgress(stages[stageIndex(activeStage)+1].id)} disabled={saving}>{saving ? "Saving…" : `Save and move to ${stages[stageIndex(activeStage)+1].label}`} <ChevronRight size={15} /></button>}</div>
             </div>
             <div className="learning-next-tip"><Clock3 size={14} /> Progress is saved as you move through the stages. You can revisit earlier stages to review your notes.</div>
           </section>}
