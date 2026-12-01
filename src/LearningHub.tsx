@@ -36,7 +36,6 @@ export function LearningHubPage() {
 
   const selected = entries.find((entry) => entry.id === selectedId) ?? entries[0] ?? null;
   const currentStage = stages[stageIndex(activeStage)];
-  const currentNote = selected && currentStage.field ? selected[currentStage.field] ?? "" : "";
   const counts = useMemo(() => ({
     total: entries.length,
     active: entries.filter((entry) => entry.stage !== "reviewed").length,
