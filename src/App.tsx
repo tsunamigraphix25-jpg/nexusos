@@ -40,6 +40,7 @@ import { TasksPage, ProjectsPage } from "./ProjectsTasks";
 import { FocusRoomPage } from "./FocusRoom";
 import { DailyPlanningPage } from "./DailyPlanning";
 import { ReminderCentrePage } from "./ReminderCentre";
+import { LearningHubPage } from "./LearningHub";
 
 type PageId =
   | "home"
@@ -48,6 +49,7 @@ type PageId =
   | "projects"
   | "plan"
   | "reminders"
+  | "learning"
   | "calendar"
   | "focus"
   | "memory"
@@ -68,6 +70,7 @@ const navigation = [
       { id: "tasks" as const, label: "Tasks", icon: Check },
       { id: "plan" as const, label: "Daily plan", icon: CalendarDays },
       { id: "reminders" as const, label: "Reminders", icon: Bell },
+      { id: "learning" as const, label: "Learning hub", icon: BookOpen },
       { id: "projects" as const, label: "Projects", icon: FolderKanban },
       { id: "calendar" as const, label: "Calendar", icon: CalendarDays },
       { id: "focus" as const, label: "Focus room", icon: Timer },
@@ -99,6 +102,7 @@ const pageNames: Record<PageId, string> = {
   projects: "Projects",
   plan: "Daily plan",
   reminders: "Reminders",
+  learning: "Learning hub",
   calendar: "Calendar",
   focus: "Focus room",
   memory: "Memory",
@@ -269,6 +273,8 @@ function App() {
             <DailyPlanningPage />
           ) : activePage === "reminders" ? (
             <ReminderCentrePage />
+          ) : activePage === "learning" ? (
+            <LearningHubPage />
           ) : activePage === "focus" ? (
             <FocusRoomPage />
           ) : (
