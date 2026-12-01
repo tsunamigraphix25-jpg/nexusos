@@ -30,6 +30,8 @@ export function ReminderCentrePage() {
   const [description, setDescription] = useState("");
   const [taskId, setTaskId] = useState("");
   const [remindAt, setRemindAt] = useState(() => localDateTime(new Date(Date.now() + 60 * 60 * 1000)));
+  const [rescheduleId, setRescheduleId] = useState<string | null>(null);
+  const [rescheduleAt, setRescheduleAt] = useState("");
 
   async function load() {
     if (!supabase) return;
@@ -81,6 +83,17 @@ export function ReminderCentrePage() {
     else await load();
   }
 
+  async function snoozeReminder(id: string, minutes: number) {
+    await updateReminder(id, { remind_at: new Date(Date.now() + minutes * 60 * 1000).toISOString(), acknowledged_at: null });
+  }
+
+  async function saveReschedule(id: string) {
+    if (!rescheduleAt) return;
+    await updateReminder(id, { remind_at: new Date(rescheduleAt).toISOString(), acknowledged_at: null });
+    setRescheduleId(null);
+    setRescheduleAt("");
+  }
+
   async function removeReminder(id: string) {
     if (!supabase || !window.confirm("Delete this reminder permanently?")) return;
     const { error: deleteError } = await supabase.from("reminders").delete().eq("id", id);
@@ -104,7 +117,16 @@ export function ReminderCentrePage() {
           <button className="icon-button" title="Dismiss reminder" aria-label="Dismiss reminder" onClick={() => void updateReminder(reminder.id, { status: "dismissed", resolved_at: new Date().toISOString() })}><X size={16}/></button>
         </> : <button className="icon-button" title="Delete reminder" aria-label="Delete reminder" onClick={() => void removeReminder(reminder.id)}><Trash2 size={15}/></button>}
       </div>
-    </article>;
+      {reminder.status === "pending" && <div className="reminder-schedule-tools">
+        <span className="reminder-schedule-label">Snooze</span>
+        <button type="button" onClick={() => void snoozeReminder(reminder.id, 15)}>15 min</button>
+        <button type="button" onClick={() => void snoozeReminder(reminder.id, 60)}>1 hour</button>
+        <button type="button" onClick={() => void snoozeReminder(reminder.id, 180)}>3 hours</button>
+        <button type="button" onClick={() => void snoozeReminder(reminder.id, Math.max(1, Math.ceil((new Date(new Date().setHours(9,0,0,0)).getTime() + (new Date().getHours() >= 9 ? 86400000 : 0) - Date.now()) / 60000)))}>Tomorrow 9 AM</button>
+        <button type="button" className="reminder-custom-toggle" onClick={() => { setRescheduleId(rescheduleId === reminder.id ? null : reminder.id); setRescheduleAt(localDateTime(new Date(reminder.remind_at))); }}>Custom time</button>
+        {rescheduleId === reminder.id && <div className="reminder-reschedule-form"><input aria-label="New reminder date and time" type="datetime-local" value={rescheduleAt} onChange={e => setRescheduleAt(e.target.value)}/><button type="button" className="button-primary button-small" disabled={!rescheduleAt} onClick={() => void saveReschedule(reminder.id)}>Save time</button></div>}
+      </div>}
+    </article>; 
   }
 
   return <section className="reminders-page">
