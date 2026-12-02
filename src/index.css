@@ -26,7 +26,8 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; flex-direction: column; width: 254px; padding: 25px 16px 16px; color: #f5f4ef; background: var(--ink); }
 .brand-lockup { display: flex; align-items: center; gap: 10px; padding: 0 8px 27px; }
 .brand-symbol { display: block; flex: 0 0 auto; width: 35px; height: 35px; object-fit: contain; }
-.brand-wordmark span, .auth-wordmark span { color: #17191d; }
+.brand-wordmark span { color: #f5f4ef; }
+.auth-wordmark span { color: #17191d; }
 .brand-wordmark { color: #00b83d; font: 800 19px var(--display); letter-spacing: -1px; }
 .workspace-picker { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 1px solid #353840; border-radius: 10px; color: white; background: #22252b; text-align: left; }
 .workspace-avatar, .profile-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px; color: var(--ink); background: var(--violet); font: 700 12px var(--display); }
@@ -323,11 +324,11 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .academic-page { display: flex; flex-direction: column; gap: 22px; max-width: 1320px; margin: 0 auto; }
 .academic-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
 .academic-heading h1 { margin:10px 0 8px; font-size:clamp(30px,4vw,46px); letter-spacing:-.055em; line-height:1.05; }
-.academic-heading h1 span { color:var(--lime,#b7ff0a); }
+.academic-heading h1 span { color:#52751b; }
 .academic-heading p,.academic-section-heading p { color:var(--muted,#92968f); margin:0; max-width:650px; line-height:1.6; }
 .academic-tabs { display:flex; gap:7px; border-bottom:1px solid var(--line,rgba(255,255,255,.1)); }
 .academic-tabs button { background:transparent; color:var(--muted,#92968f); border:0; padding:12px 16px; cursor:pointer; border-bottom:2px solid transparent; text-transform:capitalize; }
-.academic-tabs button.active { color:var(--lime,#b7ff0a); border-bottom-color:var(--lime,#b7ff0a); }
+.academic-tabs button.active { color:#426a13; border-bottom-color:#668c25; }
 .academic-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 .academic-metrics article,.academic-section,.academic-form { background:var(--surface,#171a18); border:1px solid var(--line,rgba(255,255,255,.1)); border-radius:15px; }
 .academic-metrics article { padding:18px; display:flex; flex-direction:column; gap:7px; }
