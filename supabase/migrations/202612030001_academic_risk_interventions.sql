@@ -48,15 +48,18 @@ begin
     select 1 from public.academic_interventions i
     where i.id = old.intervention_id and i.status = 'active'
   ) then
-    raise exception 'This academic priority is protected until its intervention is reconciled.';
+    if tg_op = 'DELETE' or not new.is_protected then
+      raise exception 'This academic priority is protected until its intervention is reconciled.';
+    end if;
   end if;
-  return old;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
 $fn$;
 
 drop trigger if exists protect_academic_daily_plan_item on public.daily_plan_items;
 create trigger protect_academic_daily_plan_item
-before delete on public.daily_plan_items
+before update or delete on public.daily_plan_items
 for each row execute function public.guard_protected_academic_priority();
 
 create or replace function public.guard_protected_academic_task()
@@ -66,15 +69,18 @@ begin
     select 1 from public.academic_interventions i
     where i.id = old.source_id and i.status = 'active'
   ) then
-    raise exception 'This academic task is protected until its intervention is reconciled.';
+    if tg_op = 'DELETE' or not new.is_protected or new.status = 'cancelled' then
+      raise exception 'This academic task is protected until its intervention is reconciled.';
+    end if;
   end if;
-  return old;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
 $fn$;
 
 drop trigger if exists protect_academic_task on public.tasks;
 create trigger protect_academic_task
-before delete on public.tasks
+before update or delete on public.tasks
 for each row execute function public.guard_protected_academic_task();
 
 create unique index if not exists daily_plan_items_intervention_unique
