@@ -6,7 +6,7 @@ import { supabase } from "./lib/supabase";
 type Course = { id: string; course_code: string; title: string };
 type Coursework = {
   id: string; course_id: string; title: string; coursework_type: string; description: string | null;
-  due_date: string | null; priority: string; status: string; progress_percent: number; notes: string | null;
+  due_date: string | null; priority: string; status: string; progress_percent: number; notes: string | null; submitted_at?: string | null;
 };
 const typeLabels: Record<string, string> = {
   assignment: "Assignment", practical_report: "Practical report", presentation: "Presentation",
