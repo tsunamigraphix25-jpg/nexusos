@@ -530,3 +530,12 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .academic-dashboard-empty>div{display:grid;gap:4px;flex:1}.academic-dashboard-empty strong{font-size:13px;color:#22231f}.academic-dashboard-empty span{font-size:12px;line-height:1.45}
 .academic-dashboard-loading{display:flex;align-items:center;gap:9px;color:#5f6159;padding:18px 0;font-size:13px}.academic-dashboard-error{color:#922f2a;font-size:13px}
 @media(max-width:700px){.academic-dashboard-widget{padding:16px;margin:18px 0}.academic-dashboard-heading{display:grid}.academic-risk-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.academic-dashboard-risk{align-items:flex-start}.academic-dashboard-risk-main p{font-size:11px}}
+
+
+/* Protected academic intervention states */
+.academic-intervention-action{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.academic-intervention-action>span{display:inline-flex;align-items:center;gap:6px;color:#245b35;font-size:11px;font-weight:700}
+.academic-intervention-message{margin:12px 0 0;padding:10px 12px;border-radius:9px;background:#edf6ef;border:1px solid #b8d2bf;color:#245b35;font-size:12px;line-height:1.5}
+.daily-protected-label{display:inline-flex;align-items:center;gap:5px;width:max-content;margin-top:5px;padding:4px 7px;border-radius:6px;background:#edf6ef;color:#245b35;font-size:10px;font-weight:750}
+.daily-priority-item:has(.daily-protected-label){border-left:3px solid #52751b;padding-left:10px}
+.daily-item-actions button:disabled{cursor:not-allowed;opacity:.28}
