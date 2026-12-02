@@ -40,6 +40,43 @@ alter table public.daily_plan_items
   add column if not exists is_protected boolean not null default false,
   add column if not exists intervention_id uuid references public.academic_interventions(id) on delete cascade;
 
+-- Protected intervention tasks and plan entries cannot be deleted while active.
+create or replace function public.guard_protected_academic_priority()
+returns trigger language plpgsql security invoker set search_path = public as $
+begin
+  if old.is_protected and exists (
+    select 1 from public.academic_interventions i
+    where i.id = old.intervention_id and i.status = 'active'
+  ) then
+    raise exception 'This academic priority is protected until its intervention is reconciled.';
+  end if;
+  return old;
+end;
+$;
+
+drop trigger if exists protect_academic_daily_plan_item on public.daily_plan_items;
+create trigger protect_academic_daily_plan_item
+before delete on public.daily_plan_items
+for each row execute function public.guard_protected_academic_priority();
+
+create or replace function public.guard_protected_academic_task()
+returns trigger language plpgsql security invoker set search_path = public as $
+begin
+  if old.is_protected and old.source_type = 'academic_intervention' and exists (
+    select 1 from public.academic_interventions i
+    where i.id = old.source_id and i.status = 'active'
+  ) then
+    raise exception 'This academic task is protected until its intervention is reconciled.';
+  end if;
+  return old;
+end;
+$;
+
+drop trigger if exists protect_academic_task on public.tasks;
+create trigger protect_academic_task
+before delete on public.tasks
+for each row execute function public.guard_protected_academic_task();
+
 create unique index if not exists daily_plan_items_intervention_unique
   on public.daily_plan_items(plan_id, intervention_id)
   where intervention_id is not null;
@@ -140,6 +177,9 @@ begin
   on conflict (user_id, assessment_id) do update
     set status = case when academic_interventions.status = 'reconciled'
                       then 'active' else academic_interventions.status end,
+        next_reminder_at = case when academic_interventions.status = 'reconciled'
+                                then now() + interval '4 hours'
+                                else academic_interventions.next_reminder_at end,
         reconciled_at = null
   returning id, task_id into v_intervention_id, v_task_id;
 
