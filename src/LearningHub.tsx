@@ -82,20 +82,30 @@ export function LearningHubPage() {
     const courseTopics = topics.filter((item) => item.course_id === course.id);
     const linkedIds = nextAssessment ? assessmentTopics.filter((link) => link.assessment_id === nextAssessment.id).map((link) => link.topic_id) : [];
     const assessedTopics = linkedIds.length ? courseTopics.filter((item) => linkedIds.includes(item.id)) : courseTopics;
-    const topicAverage = assessedTopics.length ? assessedTopics.reduce((sum, item) => sum + (item.coverage_percent + item.understanding_percent) / 2, 0) / assessedTopics.length : 0;
-    const lowCoverage = assessedTopics.length > 0 && assessedTopics.some((item) => item.coverage_percent < 50);
-    const lowUnderstanding = assessedTopics.length > 0 && assessedTopics.some((item) => item.understanding_percent < 50);
+    const coverageAverage = assessedTopics.length
+      ? assessedTopics.reduce((sum, item) => sum + Number(item.coverage_percent || 0), 0) / assessedTopics.length
+      : null;
+    const understandingAverage = assessedTopics.length
+      ? assessedTopics.reduce((sum, item) => sum + Number(item.understanding_percent || 0), 0) / assessedTopics.length
+      : null;
+    const topicAverage = coverageAverage !== null && understandingAverage !== null
+      ? (coverageAverage + understandingAverage) / 2
+      : 0;
+    // Use the average across the topics covered by this assessment, not a single weak topic.
+    const lowCoverage = coverageAverage !== null && coverageAverage < 50;
+    const lowUnderstanding = understandingAverage !== null && understandingAverage < 50;
+    const lowPreviousPerformance = scorePercent !== null && scorePercent < 50;
     const reasons: string[] = [];
     if (nextAssessment) reasons.push(`${nextAssessment.title} is within 14 days`);
-    if (scorePercent !== null && scorePercent < 50) reasons.push(`Previous assessment average is ${Math.round(scorePercent)}%`);
-    if (lowCoverage) reasons.push("Assessment syllabus coverage is below 50%");
-    if (lowUnderstanding) reasons.push("Understanding of assessed topics is below 50%");
+    if (scorePercent !== null) reasons.push(`Previous assessment average is ${Math.round(scorePercent)}%`);
+    if (coverageAverage !== null) reasons.push(`Assessed-topic coverage averages ${Math.round(coverageAverage)}%`);
+    if (understandingAverage !== null) reasons.push(`Assessed-topic understanding averages ${Math.round(understandingAverage)}%`);
     let level: RiskLevel = "low";
-    if (nextAssessment && scorePercent !== null && scorePercent < 50 && lowCoverage && lowUnderstanding) level = "extreme";
-    else if (nextAssessment && ((scorePercent !== null && scorePercent < 50) || lowCoverage || lowUnderstanding)) level = "high";
+    if (nextAssessment && lowPreviousPerformance && lowCoverage && lowUnderstanding) level = "extreme";
+    else if (nextAssessment && (lowPreviousPerformance || lowCoverage || lowUnderstanding)) level = "high";
     else if (nextAssessment || (scorePercent !== null && scorePercent < 60) || lowCoverage || lowUnderstanding) level = "medium";
     return { course, level, reason: reasons, assessment: nextAssessment, topicAverage };
-  }), [courses, assessments, topics, assessmentTopics]);
+  }), [courses, assessments, topics, assessmentTopics, today.toDateString()]);
 
   async function addCourse(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!supabase || !courseCode.trim() || !courseTitle.trim()) return;
