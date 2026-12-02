@@ -42,7 +42,7 @@ alter table public.daily_plan_items
 
 -- Protected intervention tasks and plan entries cannot be deleted while active.
 create or replace function public.guard_protected_academic_priority()
-returns trigger language plpgsql security invoker set search_path = public as $
+returns trigger language plpgsql security invoker set search_path = public as $fn$
 begin
   if old.is_protected and exists (
     select 1 from public.academic_interventions i
@@ -52,7 +52,7 @@ begin
   end if;
   return old;
 end;
-$;
+$fn$;
 
 drop trigger if exists protect_academic_daily_plan_item on public.daily_plan_items;
 create trigger protect_academic_daily_plan_item
@@ -60,7 +60,7 @@ before delete on public.daily_plan_items
 for each row execute function public.guard_protected_academic_priority();
 
 create or replace function public.guard_protected_academic_task()
-returns trigger language plpgsql security invoker set search_path = public as $
+returns trigger language plpgsql security invoker set search_path = public as $fn$
 begin
   if old.is_protected and old.source_type = 'academic_intervention' and exists (
     select 1 from public.academic_interventions i
@@ -70,7 +70,7 @@ begin
   end if;
   return old;
 end;
-$;
+$fn$;
 
 drop trigger if exists protect_academic_task on public.tasks;
 create trigger protect_academic_task
