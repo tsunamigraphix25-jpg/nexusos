@@ -539,3 +539,43 @@ button:focus-visible { outline: 2px solid #a28aff; outline-offset: 3px; }
 .daily-protected-label{display:inline-flex;align-items:center;gap:5px;width:max-content;margin-top:5px;padding:4px 7px;border-radius:6px;background:#edf6ef;color:#245b35;font-size:10px;font-weight:750}
 .daily-priority-item:has(.daily-protected-label){border-left:3px solid #52751b;padding-left:10px}
 .daily-item-actions button:disabled{cursor:not-allowed;opacity:.28}
+
+
+/* Academic coursework register */
+.academic-coursework-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0 20px; }
+.academic-coursework-metrics article { padding:14px 16px; border:1px solid #e6e4dc; border-radius:9px; background:#fbfaf6; }
+.academic-coursework-metrics span { display:block; color:#66685f; font-size:10px; }
+.academic-coursework-metrics strong { display:block; margin-top:5px; color:#22231f; font:700 23px var(--display); }
+.academic-coursework-metrics .is-overdue strong { color:#a52d24; }
+.academic-coursework-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:17px 0 12px; color:#777970; font-size:10px; }
+.academic-coursework-filters { display:flex; flex-wrap:wrap; gap:5px; }
+.academic-coursework-filters button { padding:7px 10px; border:1px solid #e5e3dc; border-radius:7px; color:#65665e; background:#fffefa; font-size:10px; }
+.academic-coursework-filters button.active { border-color:#526f20; color:#fff; background:#526f20; }
+.academic-coursework-list { display:grid; gap:10px; }
+.academic-coursework-card { display:flex; justify-content:space-between; gap:20px; padding:16px; border:1px solid #e6e4dc; border-radius:10px; background:#fffefa; }
+.academic-coursework-card.overdue { border-left:3px solid #b33a30; }
+.academic-coursework-card-main { flex:1; min-width:0; }
+.academic-coursework-card-top,.academic-coursework-meta { display:flex; flex-wrap:wrap; align-items:center; gap:9px; color:#707168; font-size:9px; }
+.coursework-priority { padding:3px 6px; border-radius:4px; background:#eeede7; color:#45463f; text-transform:uppercase; font:9px var(--mono); }
+.coursework-priority.priority-high,.coursework-priority.priority-urgent { color:#8c271f; background:#f9e6e3; }
+.academic-coursework-card h3 { margin:8px 0 5px; color:#24251f; font:700 14px var(--display); }
+.academic-coursework-card p { margin:0 0 9px; color:#65665e; font-size:10px; line-height:1.55; }
+.academic-coursework-meta { margin:9px 0; }
+.academic-coursework-meta span { display:inline-flex; align-items:center; gap:5px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.academic-coursework-meta .overdue-text { color:#a52d24; font-weight:700; }
+.academic-coursework-progress { display:flex; align-items:center; gap:9px; max-width:360px; color:#65665e; font-size:10px; }
+.academic-coursework-progress strong { color:#33342e; }
+.academic-coursework-progress input { flex:1; min-width:80px; accent-color:#526f20; }
+.academic-coursework-card-actions { display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:9px; min-width:150px; }
+.academic-coursework-card-actions label { display:grid; gap:5px; color:#65665e; font-size:9px; }
+.academic-coursework-card-actions select { max-width:100%; padding:7px; border:1px solid #d9d8d0; border-radius:6px; color:#292a25; background:#fffefa; font-size:10px; }
+.academic-coursework-card-actions button { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+.academic-coursework-wide { grid-column:1/-1; }
+.academic-coursework .academic-form textarea { width:100%; padding:9px; border:1px solid #d9d8d0; border-radius:7px; color:#22231f; background:#fffefa; font:11px "DM Sans",sans-serif; resize:vertical; }
+@media (max-width:700px) {
+  .academic-coursework-metrics { grid-template-columns:1fr 1fr; }
+  .academic-coursework-card { flex-direction:column; }
+  .academic-coursework-card-actions { flex-direction:row; align-items:flex-end; flex-wrap:wrap; }
+  .academic-coursework-card-actions label { flex:1; min-width:140px; }
+  .academic-coursework-progress { max-width:none; }
+}
