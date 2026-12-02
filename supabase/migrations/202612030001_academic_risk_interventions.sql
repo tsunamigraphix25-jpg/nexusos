@@ -114,6 +114,7 @@ declare
   v_topic_count integer;
   v_intervention_id uuid;
   v_task_id uuid;
+  v_status text;
   v_plan_id uuid;
   v_task_title text;
 begin
@@ -174,19 +175,20 @@ begin
   ) values (
     v_user_id, v_course_id, p_assessment_id, 'active', now() + interval '4 hours'
   )
-  on conflict (user_id, assessment_id) do update
-    set status = case when academic_interventions.status = 'reconciled'
-                      then 'active' else academic_interventions.status end,
-        next_reminder_at = case when academic_interventions.status = 'reconciled'
-                                then now() + interval '4 hours'
-                                else academic_interventions.next_reminder_at end,
-        reconciled_at = null
+  on conflict (user_id, assessment_id) do nothing
   returning id, task_id into v_intervention_id, v_task_id;
 
-  if exists (
-    select 1 from academic_interventions
-    where id = v_intervention_id and status <> 'active'
-  ) then
+  if v_intervention_id is null then
+    select id, task_id, status
+      into v_intervention_id, v_task_id, v_status
+      from academic_interventions
+      where user_id = v_user_id and assessment_id = p_assessment_id;
+  else
+    v_status := 'active';
+  end if;
+
+  -- A reconciled intervention stays reconciled even if the dashboard refreshes.
+  if v_status <> 'active' then
     return v_intervention_id;
   end if;
 
