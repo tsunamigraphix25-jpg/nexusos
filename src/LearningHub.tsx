@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { AlertTriangle, BookOpen, CalendarDays, CheckCircle2, ChevronRight, GraduationCap, Loader2, Plus, Target } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import { AcademicCourseworkPage } from "./AcademicCoursework";
 
 type Course = { id: string; course_code: string; title: string; credit_units: number; semester: string | null; academic_year: string | null; status: string };
 type Topic = { id: string; course_id: string; title: string; sort_order: number; coverage_percent: number; understanding_percent: number; status: "not_started" | "in_progress" | "covered" | "revised"; notes: string | null };
@@ -21,7 +22,7 @@ export function LearningHubPage() {
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [assessmentTopics, setAssessmentTopics] = useState<AssessmentTopic[]>([]);
   const [selectedCourse, setSelectedCourse] = useState("");
-  const [tab, setTab] = useState<"overview" | "courses" | "assessments">("overview");
+  const [tab, setTab] = useState<"overview" | "courses" | "assessments" | "coursework">("overview");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -174,7 +175,7 @@ export function LearningHubPage() {
       <button className="button-primary" onClick={() => setShowCourseForm(true)}><Plus size={15} /> Add course</button>
     </header>
     <nav className="academic-tabs" aria-label="Academic sections">
-      {(["overview", "courses", "assessments"] as const).map((item) => <button key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item === "overview" ? "Overview" : item === "courses" ? "Courses & syllabus" : "Assessments"}</button>)}
+      {(["overview", "courses", "assessments", "coursework"] as const).map((item) => <button key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item === "overview" ? "Overview" : item === "courses" ? "Courses & syllabus" : item === "assessments" ? "Assessments" : "Coursework"}</button>)}
     </nav>
     {error && <div className="reminder-error" role="alert">{error}</div>}
     {showCourseForm && <form className="academic-form" onSubmit={addCourse}>
@@ -217,6 +218,7 @@ export function LearningHubPage() {
           </div>}
         </div>}
       </section>}
+      {tab === "coursework" && <AcademicCourseworkPage />}
       {tab === "assessments" && <section className="academic-section">
         <div className="academic-section-heading"><div><span className="section-overline">ASSESSMENT REGISTER</span><h2>Assessments & results</h2><p>Record assessment dates, marks, weighting and the syllabus topics they cover.</p></div><button className="button-primary" disabled={!courses.length} onClick={() => setShowAssessmentForm(true)}><Plus size={14} /> Add assessment</button></div>
         {!courses.length ? <div className="academic-empty"><GraduationCap size={20} /><strong>Add a course first.</strong><p>Assessments must belong to a course.</p></div> : <>
@@ -226,6 +228,6 @@ export function LearningHubPage() {
         </>}
       </section>}
     </>}
-    <footer className="academic-footnote">ACADEMIC COMMAND CENTRE / GPA tracking, coursework management and flashcards are scheduled for the next build stages.</footer>
+    <footer className="academic-footnote">ACADEMIC COMMAND CENTRE / Coursework management is active. GPA tracking and academic notes are next.</footer>
   </div>;
 }
