@@ -41,6 +41,7 @@ import { FocusRoomPage } from "./FocusRoom";
 import { DailyPlanningPage } from "./DailyPlanning";
 import { ReminderCentrePage } from "./ReminderCentre";
 import { LearningHubPage } from "./LearningHub";
+import { AcademicRiskDashboard } from "./AcademicRiskDashboard";
 
 type PageId =
   | "home"
@@ -370,6 +371,8 @@ function HomePage({
           <span>{today.substring(today.indexOf(",") + 2)}</span>
         </div>
       </div>
+
+      <AcademicRiskDashboard onOpen={() => onNavigate("learning")} />
 
       <div className="hero-strip">
         <div className="hero-strip-copy">
