@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowUpRight, BookOpen, CalendarDays, Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, BookOpen, Loader2 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
 type Course = { id: string; course_code: string; title: string };
