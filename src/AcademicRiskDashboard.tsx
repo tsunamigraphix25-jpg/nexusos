@@ -82,6 +82,20 @@ export function AcademicRiskDashboard({ onOpen }: { onOpen: () => void }) {
 
   const counts = (["extreme", "high", "medium", "low"] as Level[]).map((level) => ({ level, count: rows.filter((r) => r.level === level).length }));
 
+  async function reconcileIntervention(assessmentId: string) {
+    if (!supabase) return;
+    const interventionId = Object.entries(interventions).find(([id, status]) => id === assessmentId && status === "active")?.[0];
+    if (!interventionId) return;
+    const { data: record } = await supabase.from("academic_interventions").select("id").eq("assessment_id", interventionId).eq("status", "active").maybeSingle();
+    if (!record) return;
+    const { data, error: rpcError } = await supabase.rpc("reconcile_academic_intervention", { p_intervention_id: record.id });
+    if (rpcError) setActionMessage("Could not reconcile intervention: " + rpcError.message);
+    else if (data) {
+      setInterventions((old) => ({ ...old, [assessmentId]: "reconciled" }));
+      setActionMessage("Intervention reconciled. Its protected task and daily-plan priority have been released, and its reminders have stopped.");
+    }
+  }
+
   async function startIntervention(row: Row) {
     if (!supabase || !row.assessment || row.level !== "extreme") return;
     setStartingId(row.assessment.id); setActionMessage("");
@@ -106,7 +120,7 @@ export function AcademicRiskDashboard({ onOpen }: { onOpen: () => void }) {
     </div>
     {loading ? <div className="academic-dashboard-loading"><Loader2 className="spin" size={18}/> Checking course risk…</div> : error ? <p className="academic-dashboard-error">Academic risk could not be loaded: {error}</p> : courses.length === 0 ? <div className="academic-dashboard-empty"><BookOpen size={19}/><div><strong>Your academic tracker is ready.</strong><span>Add courses, syllabus topics and assessments to activate course risk monitoring.</span></div><button className="button-secondary button-small" onClick={onOpen}>Set up courses</button></div> : <>
       <div className="academic-risk-counts">{counts.map(({ level, count }) => <div className={`academic-risk-count risk-${level}`} key={level}><span>{labels[level]}</span><strong>{count}</strong></div>)}</div>
-      {priorityRows.length ? <div className="academic-dashboard-risk-list">{priorityRows.map((row) => <article className={`academic-dashboard-risk risk-${row.level}`} key={row.course.id}><div className="academic-dashboard-risk-icon"><AlertTriangle size={17}/></div><div className="academic-dashboard-risk-main"><div><strong>{row.course.course_code} · {row.course.title}</strong><span className={`academic-risk-pill risk-${row.level}`}>{labels[row.level]}</span></div><p>{row.reasons.length ? row.reasons.join(" · ") : "Course requires review."}</p>{row.level === "extreme" && row.assessment && <div className="academic-intervention-action">{interventions[row.assessment.id] === "active" ? <span><ShieldCheck size={14}/> Protected priority active</span> : interventions[row.assessment.id] === "reconciled" ? <span><ShieldCheck size={14}/> Intervention reconciled</span> : <button className="button-primary button-small" onClick={() => void startIntervention(row)} disabled={startingId === row.assessment!.id}>{startingId === row.assessment!.id ? "Activating…" : "Start reconciliation"}</button>}</div>}</div><button aria-label={`Review ${row.course.course_code}`} onClick={onOpen}><ArrowUpRight size={16}/></button></article>)}</div>{actionMessage && <p className="academic-intervention-message" role="status">{actionMessage}</p>} : <div className="academic-dashboard-empty"><BookOpen size={19}/><div><strong>No high-priority academic risks detected.</strong><span>Keep assessment dates, results and topic coverage up to date for reliable monitoring.</span></div></div>}
+      {priorityRows.length ? <div className="academic-dashboard-risk-list">{priorityRows.map((row) => <article className={`academic-dashboard-risk risk-${row.level}`} key={row.course.id}><div className="academic-dashboard-risk-icon"><AlertTriangle size={17}/></div><div className="academic-dashboard-risk-main"><div><strong>{row.course.course_code} · {row.course.title}</strong><span className={`academic-risk-pill risk-${row.level}`}>{labels[row.level]}</span></div><p>{row.reasons.length ? row.reasons.join(" · ") : "Course requires review."}</p>{row.level === "extreme" && row.assessment && <div className="academic-intervention-action">{interventions[row.assessment.id] === "active" ? <><span><ShieldCheck size={14}/> Protected priority active</span><button className="button-secondary button-small" onClick={() => void reconcileIntervention(row.assessment!.id)}>Mark reconciled</button></> : interventions[row.assessment.id] === "reconciled" ? <span><ShieldCheck size={14}/> Intervention reconciled</span> : <button className="button-primary button-small" onClick={() => void startIntervention(row)} disabled={startingId === row.assessment!.id}>{startingId === row.assessment!.id ? "Activating…" : "Start reconciliation"}</button>}</div>}</div><button aria-label={`Review ${row.course.course_code}`} onClick={onOpen}><ArrowUpRight size={16}/></button></article>)}</div>{actionMessage && <p className="academic-intervention-message" role="status">{actionMessage}</p>} : <div className="academic-dashboard-empty"><BookOpen size={19}/><div><strong>No high-priority academic risks detected.</strong><span>Keep assessment dates, results and topic coverage up to date for reliable monitoring.</span></div></div>}
     </>}
   </section>;
 }
