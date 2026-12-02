@@ -42,6 +42,7 @@ import { DailyPlanningPage } from "./DailyPlanning";
 import { ReminderCentrePage } from "./ReminderCentre";
 import { LearningHubPage } from "./LearningHub";
 import { AcademicRiskDashboard } from "./AcademicRiskDashboard";
+import { AcademicInterventionProcessor } from "./AcademicInterventionProcessor";
 
 type PageId =
   | "home"
@@ -165,6 +166,7 @@ function App() {
 
   return (
     <div className="app-frame">
+      <AcademicInterventionProcessor />
       {mobileNavOpen && (
         <button
           className="mobile-scrim"
