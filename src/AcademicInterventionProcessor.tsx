@@ -5,13 +5,14 @@ import { supabase } from "./lib/supabase";
 // Browser-closed delivery requires a separate background push service.
 export function AcademicInterventionProcessor() {
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     let running = false;
     const process = async () => {
       if (running || document.visibilityState === "hidden") return;
       running = true;
       try {
-        await supabase.rpc("process_academic_intervention_reminders");
+        await client.rpc("process_academic_intervention_reminders");
       } finally {
         running = false;
       }
