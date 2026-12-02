@@ -65,6 +65,7 @@ export function LearningHubPage() {
   const selected = courses.find((course) => course.id === selectedCourse) ?? null;
   const selectedTopics = topics.filter((topic) => topic.course_id === selectedCourse);
   const today = new Date(); today.setHours(0, 0, 0, 0);
+  const todayKey = today.toDateString();
   const upcoming = assessments.filter((item) => item.status === "upcoming" && new Date(item.assessment_date + "T00:00:00") >= today).sort((a,b) => a.assessment_date.localeCompare(b.assessment_date));
   const overallCoverage = topics.length ? Math.round(topics.reduce((sum, item) => sum + item.coverage_percent, 0) / topics.length) : 0;
   const courseCoverage = (courseId: string) => {
@@ -105,7 +106,7 @@ export function LearningHubPage() {
     else if (nextAssessment && (lowPreviousPerformance || lowCoverage || lowUnderstanding)) level = "high";
     else if (nextAssessment || (scorePercent !== null && scorePercent < 60) || lowCoverage || lowUnderstanding) level = "medium";
     return { course, level, reason: reasons, assessment: nextAssessment, topicAverage };
-  }), [courses, assessments, topics, assessmentTopics, today.toDateString()]);
+  }), [courses, assessments, topics, assessmentTopics, todayKey]);
 
   async function addCourse(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!supabase || !courseCode.trim() || !courseTitle.trim()) return;
